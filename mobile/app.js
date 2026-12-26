@@ -1285,6 +1285,23 @@ function bindEvents() {
 	});
 	$("btnExportClose").addEventListener("click", () => exportDialog.close());
 	$("btnExportStart").addEventListener("click", () => void startExport());
+	$("btnExportDownload").addEventListener("click", async (e) => {
+		if (!exportBlob || !window.RecordlyBridge?.saveVideo) return;
+		e.preventDefault();
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			const result = String(reader.result || "");
+			const comma = result.indexOf(",");
+			const base64 = comma >= 0 ? result.slice(comma + 1) : result;
+			const safeBase = (projectTitle.textContent || "recordly-mobile")
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.replace(/^-|-$/g, "");
+			const fileName = `${safeBase || "recordly-mobile"}-${Date.now()}.${exportExt}`;
+			window.RecordlyBridge.saveVideo(base64, fileName, exportMime);
+		};
+		reader.readAsDataURL(exportBlob);
+	});
 	$("btnExportShare").addEventListener("click", async () => {
 		if (!exportBlob) return;
 		const file = new File([exportBlob], `recordly-mobile.${exportExt}`, { type: exportMime });
@@ -1295,8 +1312,8 @@ function bindEvents() {
 		}
 	});
 
-	// Service worker
-	if ("serviceWorker" in navigator) {
+	// Service worker (skip inside bundled Android APK wrapper)
+	if ("serviceWorker" in navigator && !window.RecordlyBridge) {
 		void navigator.serviceWorker.register("./sw.js").catch(() => undefined);
 	}
 
