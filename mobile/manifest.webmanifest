@@ -1,0 +1,29 @@
+{
+	"name": "Recordly Mobile",
+	"short_name": "Recordly",
+	"description": "Mobile-first video framing, zoom, caption, and demo editor inspired by Recordly.",
+	"start_url": "./index.html",
+	"scope": "./",
+	"display": "standalone",
+	"orientation": "any",
+	"background_color": "#0c0c0e",
+	"theme_color": "#0c0c0e",
+	"icons": [
+		{
+			"src": "./assets/icons/recordly-128.png",
+			"sizes": "128x128",
+			"type": "image/png"
+		},
+		{
+			"src": "./assets/icons/recordly-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any maskable"
+		},
+		{
+			"src": "./assets/icons/recordly-mark.svg",
+			"sizes": "any",
+			"type": "image/svg+xml"
+		}
+	]
+}

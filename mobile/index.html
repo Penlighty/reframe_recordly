@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5"
+		/>
+		<meta name="theme-color" content="#0c0c0e" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="Recordly" />
+		<meta
+			name="description"
+			content="Mobile-friendly screen recording and video framing editor inspired by Recordly."
+		/>
+		<title>Recordly Mobile — Reframe &amp; Edit</title>
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="icon" type="image/svg+xml" href="./assets/icons/recordly-mark.svg" />
+		<link rel="apple-touch-icon" href="./assets/icons/recordly-512.png" />
+		<link rel="stylesheet" href="./styles.css?v=2" />
+	</head>
+	<body>
+		<div class="app-shell" id="appShell">
+			<!-- Top Bar -->
+			<header class="top-bar" role="banner">
+				<div class="top-bar-left">
+					<button
+						type="button"
+						class="icon-btn"
+						id="btnHome"
+						aria-label="New or switch video"
+						title="Source"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"
+							/>
+						</svg>
+					</button>
+					<div class="brand-lockup">
+						<span class="brand-mark" aria-hidden="true"></span>
+						<span class="brand-title" id="projectTitle">Recordly Mobile</span>
+					</div>
+				</div>
+
+				<div class="top-bar-right">
+					<button
+						type="button"
+						class="icon-btn"
+						id="btnUndo"
+						aria-label="Undo"
+						title="Undo"
+						disabled
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
+							/>
+						</svg>
+					</button>
+					<button
+						type="button"
+						class="icon-btn"
+						id="btnRedo"
+						aria-label="Redo"
+						title="Redo"
+						disabled
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"
+							/>
+						</svg>
+					</button>
+					<button
+						type="button"
+						class="icon-btn"
+						id="btnTheme"
+						aria-label="Toggle light or dark theme"
+						title="Theme"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" id="themeIcon">
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+							/>
+						</svg>
+					</button>
+					<button type="button" class="primary-pill-btn" id="btnExport">
+						<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+							/>
+						</svg>
+						<span>Export</span>
+					</button>
+				</div>
+			</header>
+
+			<!-- Main Adaptive Workspace -->
+			<main class="workspace">
+				<!-- Preview + Playback + Timeline Column -->
+				<section class="stage-column" aria-label="Video preview and timeline">
+					<div class="preview-stage" id="previewStage">
+						<canvas
+							id="previewCanvas"
+							class="preview-canvas"
+							aria-label="Interactive framed video preview. Tap to set zoom focus when editing a zoom."
+						></canvas>
+
+						<!-- Source Chooser Overlay (shown initially or when switching source) -->
+						<div class="source-overlay" id="sourceOverlay">
+							<div class="source-card">
+								<img
+									src="./assets/icons/recordly-512.png"
+									alt="Recordly"
+									class="source-logo"
+									width="64"
+									height="64"
+								/>
+								<h1>Reframe any clip on mobile</h1>
+								<p>
+									Add sleek wallpaper frames, smooth zoom animations, timed captions,
+									and export directly from your phone.
+								</p>
+								<div class="source-actions">
+									<label class="source-btn source-btn-primary" for="fileInput">
+										<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+											<path
+												fill="none"
+												stroke="currentColor"
+												stroke-width="2"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M16 8l-4-4-4 4M12 4v12"
+											/>
+										</svg>
+										<span>Import video</span>
+									</label>
+									<input
+										id="fileInput"
+										type="file"
+										accept="video/*"
+										class="sr-only"
+									/>
+
+									<button type="button" class="source-btn" id="btnRecordCamera">
+										<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+											<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+											<circle cx="12" cy="12" r="4" fill="#ef4444" />
+										</svg>
+										<span>Record camera</span>
+									</button>
+
+									<button type="button" class="source-btn" id="btnLoadDemo">
+										<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+											<path
+												fill="none"
+												stroke="currentColor"
+												stroke-width="2"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M5 3l14 9-14 9V3z"
+											/>
+										</svg>
+										<span>Try demo clip</span>
+									</button>
+								</div>
+								<p class="source-note">
+									Everything runs locally in your browser. No uploads required.
+								</p>
+							</div>
+						</div>
+
+						<!-- Focus Reticle Hint (when picking zoom target) -->
+						<div class="focus-hint" id="focusHint" hidden>
+							Tap preview to set zoom focus
+						</div>
+
+						<!-- Camera Recording Controls Overlay -->
+						<div class="recorder-overlay" id="recorderOverlay" hidden>
+							<video id="cameraPreview" playsinline muted autoplay></video>
+							<div class="recorder-controls">
+								<button type="button" class="source-btn" id="btnCancelRecord">Cancel</button>
+								<button type="button" class="record-shutter" id="btnToggleRecord" aria-label="Start recording">
+									<span class="record-shutter-inner"></span>
+								</button>
+								<button type="button" class="source-btn" id="btnFlipCamera" aria-label="Flip camera">
+									Flip
+								</button>
+							</div>
+							<div class="record-timer" id="recordTimer">00:00</div>
+						</div>
+					</div>
+
+					<!-- Playback Controls Bar -->
+					<div class="playback-bar" role="region" aria-label="Playback controls">
+						<div class="playback-time">
+							<span id="timeCurrent">0:00</span>
+							<span class="time-sep">/</span>
+							<span id="timeTotal">0:00</span>
+						</div>
+
+						<div class="playback-center">
+							<button
+								type="button"
+								class="icon-btn"
+								id="btnSkipBack"
+								aria-label="Skip back 3 seconds"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+									<path
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										d="M11 19l-9-7 9-7v14zm11 0l-9-7 9-7v14z"
+									/>
+								</svg>
+							</button>
+							<button
+								type="button"
+								class="play-btn"
+								id="btnPlayPause"
+								aria-label="Play or pause"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" id="playPauseIcon">
+									<path fill="currentColor" d="M8 5v14l11-7z" />
+								</svg>
+							</button>
+							<button
+								type="button"
+								class="icon-btn"
+								id="btnSkipForward"
+								aria-label="Skip forward 3 seconds"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+									<path
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										d="M13 19l9-7-9-7v14zM2 19l9-7-9-7v14z"
+									/>
+								</svg>
+							</button>
+						</div>
+
+						<div class="playback-right">
+							<button
+								type="button"
+								class="chip-btn"
+								id="btnSpeed"
+								aria-label="Cycle playback speed"
+							>
+								1x
+							</button>
+							<button
+								type="button"
+								class="icon-btn"
+								id="btnMute"
+								aria-label="Toggle mute"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" id="volumeIcon">
+									<path
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"
+									/>
+								</svg>
+							</button>
+						</div>
+					</div>
+
+					<!-- Touch-friendly Timeline -->
+					<div class="timeline-card" role="region" aria-label="Video timeline">
+						<div class="timeline-track" id="timelineTrack">
+							<div class="timeline-zoom-layer" id="timelineZoomLayer"></div>
+							<div class="timeline-caption-layer" id="timelineCaptionLayer"></div>
+							<div class="timeline-trim-mask timeline-trim-left" id="trimMaskLeft"></div>
+							<div class="timeline-trim-mask timeline-trim-right" id="trimMaskRight"></div>
+							<div
+								class="timeline-handle timeline-handle-start"
+								id="handleTrimStart"
+								role="slider"
+								tabindex="0"
+								aria-label="Trim start"
+								aria-valuemin="0"
+								aria-valuemax="100"
+								aria-valuenow="0"
+							>
+								<span></span>
+							</div>
+							<div
+								class="timeline-handle timeline-handle-end"
+								id="handleTrimEnd"
+								role="slider"
+								tabindex="0"
+								aria-label="Trim end"
+								aria-valuemin="0"
+								aria-valuemax="100"
+								aria-valuenow="100"
+							>
+								<span></span>
+							</div>
+							<div class="timeline-playhead" id="timelinePlayhead"></div>
+						</div>
+						<div class="timeline-meta">
+							<span id="trimSummary">Full clip</span>
+							<div class="timeline-quick-actions">
+								<button type="button" class="mini-btn" id="btnQuickZoom">+ Zoom</button>
+								<button type="button" class="mini-btn" id="btnQuickCaption">+ Caption</button>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- Adaptive Inspector Panel (bottom panel on mobile, side panel on tablet/desktop) -->
+				<aside class="inspector" aria-label="Editing controls">
+					<nav class="inspector-tabs" role="tablist" aria-label="Editor sections">
+						<button
+							type="button"
+							role="tab"
+							class="tab-btn active"
+							data-tab="background"
+							aria-selected="true"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+								<rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+								<circle cx="9" cy="9" r="2" fill="currentColor" />
+								<path d="M21 15l-5-5L5 21" fill="none" stroke="currentColor" stroke-width="2" />
+							</svg>
+							<span>Backdrop</span>
+						</button>
+						<button
+							type="button"
+							role="tab"
+							class="tab-btn"
+							data-tab="frame"
+							aria-selected="false"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+								<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+								<rect x="7" y="8" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+							</svg>
+							<span>Frame</span>
+						</button>
+						<button
+							type="button"
+							role="tab"
+							class="tab-btn"
+							data-tab="zoom"
+							aria-selected="false"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+								<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+								<path d="M21 21l-4.35-4.35M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+							</svg>
+							<span>Zoom</span>
+						</button>
+						<button
+							type="button"
+							role="tab"
+							class="tab-btn"
+							data-tab="captions"
+							aria-selected="false"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+								<rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+								<path d="M7 11h4M7 15h10M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+							</svg>
+							<span>Captions</span>
+						</button>
+						<button
+							type="button"
+							role="tab"
+							class="tab-btn"
+							data-tab="aspect"
+							aria-selected="false"
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+								<path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+							</svg>
+							<span>Ratio</span>
+						</button>
+					</nav>
+
+					<div class="inspector-body">
+						<!-- Backdrop Panel -->
+						<div class="tab-panel active" data-panel="background" role="tabpanel">
+							<div class="panel-group">
+								<div class="group-label">Wallpapers</div>
+								<div class="wallpaper-grid" id="wallpaperGrid"></div>
+							</div>
+							<div class="panel-group">
+								<div class="group-label">Gradients</div>
+								<div class="swatch-row" id="gradientGrid"></div>
+							</div>
+							<div class="panel-group">
+								<div class="group-label">Solid Colors</div>
+								<div class="swatch-row" id="colorGrid"></div>
+							</div>
+							<div class="panel-group">
+								<label class="slider-row">
+									<span class="slider-head">
+										<span>Background blur</span>
+										<output id="valBlur">0px</output>
+									</span>
+									<input type="range" id="rangeBlur" min="0" max="24" step="1" value="0" />
+								</label>
+							</div>
+						</div>
+
+						<!-- Frame Panel -->
+						<div class="tab-panel" data-panel="frame" role="tabpanel" hidden>
+							<div class="panel-group">
+								<label class="slider-row">
+									<span class="slider-head">
+										<span>Padding</span>
+										<output id="valPadding">8%</output>
+									</span>
+									<input type="range" id="rangePadding" min="0" max="20" step="1" value="8" />
+								</label>
+								<label class="slider-row">
+									<span class="slider-head">
+										<span>Corner radius</span>
+										<output id="valRadius">20px</output>
+									</span>
+									<input type="range" id="rangeRadius" min="0" max="48" step="1" value="20" />
+								</label>
+								<label class="slider-row">
+									<span class="slider-head">
+										<span>Shadow</span>
+										<output id="valShadow">65%</output>
+									</span>
+									<input type="range" id="rangeShadow" min="0" max="100" step="5" value="65" />
+								</label>
+								<label class="slider-row">
+									<span class="slider-head">
+										<span>Inset border</span>
+										<output id="valBorder">1px</output>
+									</span>
+									<input type="range" id="rangeBorder" min="0" max="8" step="1" value="1" />
+								</label>
+							</div>
+							<div class="panel-group">
+								<div class="group-label">Quick Presets</div>
+								<div class="preset-row">
+									<button type="button" class="chip-btn" data-preset="clean">Clean</button>
+									<button type="button" class="chip-btn" data-preset="minimal">Minimal</button>
+									<button type="button" class="chip-btn" data-preset="bold">Showcase</button>
+									<button type="button" class="chip-btn" data-preset="full">Full bleed</button>
+								</div>
+							</div>
+						</div>
+
+						<!-- Zoom Panel -->
+						<div class="tab-panel" data-panel="zoom" role="tabpanel" hidden>
+							<div class="panel-group">
+								<div class="panel-header-row">
+									<span class="group-label">Zoom regions</span>
+									<button type="button" class="mini-btn mini-btn-accent" id="btnAddZoom">
+										+ Add at playhead
+									</button>
+								</div>
+								<div class="item-list" id="zoomList"></div>
+							</div>
+						</div>
+
+						<!-- Captions Panel -->
+						<div class="tab-panel" data-panel="captions" role="tabpanel" hidden>
+							<div class="panel-group">
+								<div class="panel-header-row">
+									<span class="group-label">Timed captions</span>
+									<button type="button" class="mini-btn mini-btn-accent" id="btnAddCaption">
+										+ Add caption
+									</button>
+								</div>
+								<div class="item-list" id="captionList"></div>
+							</div>
+						</div>
+
+						<!-- Aspect Ratio Panel -->
+						<div class="tab-panel" data-panel="aspect" role="tabpanel" hidden>
+							<div class="panel-group">
+								<div class="group-label">Canvas aspect ratio</div>
+								<div class="aspect-grid" id="aspectGrid"></div>
+							</div>
+							<div class="panel-group">
+								<div class="group-label">Export quality</div>
+								<div class="preset-row" id="qualityGrid">
+									<button type="button" class="chip-btn" data-quality="720">720p</button>
+									<button type="button" class="chip-btn active" data-quality="1080">1080p</button>
+									<button type="button" class="chip-btn" data-quality="source">Source</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</aside>
+			</main>
+		</div>
+
+		<!-- Export Modal Dialog -->
+		<dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle">
+			<div class="export-dialog-inner">
+				<h2 id="exportTitle">Export Video</h2>
+				<p id="exportStatus" class="export-status">
+					Ready to render your framed video right on this device.
+				</p>
+				<div class="progress-track" id="exportProgressTrack" hidden>
+					<div class="progress-fill" id="exportProgressFill"></div>
+				</div>
+				<div class="export-meta" id="exportMeta"></div>
+				<div class="export-actions">
+					<button type="button" class="source-btn" id="btnExportClose">Close</button>
+					<button type="button" class="source-btn" id="btnExportShare" hidden>Share</button>
+					<a class="source-btn source-btn-primary" id="btnExportDownload" hidden download="recordly-mobile.webm">
+						Save Video
+					</a>
+					<button type="button" class="source-btn source-btn-primary" id="btnExportStart">
+						Start Export
+					</button>
+				</div>
+			</div>
+		</dialog>
+
+		<!-- Hidden media element -->
+		<video id="sourceVideo" playsinline preload="auto" crossorigin="anonymous" hidden></video>
+
+		<script type="module" src="./app.js"></script>
+	</body>
+</html>
